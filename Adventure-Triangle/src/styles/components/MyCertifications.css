@@ -1,0 +1,96 @@
+ /* MyCertifications.css */
+
+.my-certifications-container {
+  max-width: 800px;
+  margin: 2rem auto;
+  padding: 2rem;
+  background-color: #f9f9f9;
+  border-radius: 10px;
+  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+  font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+}
+
+.my-certifications-title {
+  color: #2c3e50;
+  text-align: center;
+  margin-bottom: 1.5rem;
+  font-size: 2rem;
+  font-weight: 600;
+  border-bottom: 2px solid #3498db;
+  padding-bottom: 0.5rem;
+  display: inline-block;
+  width: 100%;
+}
+
+.my-certifications-list {
+  background-color: white;
+  padding: 1.5rem;
+  border-radius: 8px;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
+}
+
+.my-certifications-list p {
+  text-align: center;
+  color: #7f8c8d;
+  font-size: 1.1rem;
+  padding: 1rem 0;
+}
+
+.my-certifications-list ul {
+  list-style-type: none;
+  padding: 0;
+  margin: 0;
+}
+
+.my-certifications-item {
+  padding: 1.2rem;
+  margin-bottom: 1rem;
+  background-color: #f0f8ff;
+  border-left: 4px solid #3498db;
+  border-radius: 4px;
+  transition: all 0.3s ease;
+}
+
+.my-certifications-item:hover {
+  background-color: #e1f0fa;
+  transform: translateX(5px);
+}
+
+.my-certifications-item b {
+  color: #2c3e50;
+  font-size: 1.1rem;
+  display: block;
+  margin-bottom: 0.5rem;
+}
+
+.my-certifications-item span {
+  color: #7f8c8d;
+  font-size: 0.9rem;
+  display: block;
+  margin-bottom: 0.5rem;
+}
+
+.my-certifications-item a {
+  color: #3498db;
+  text-decoration: none;
+  font-weight: 500;
+  font-size: 0.95rem;
+  transition: color 0.2s;
+}
+
+.my-certifications-item a:hover {
+  color: #2980b9;
+  text-decoration: underline;
+}
+
+/* Responsive design */
+@media (max-width: 768px) {
+  .my-certifications-container {
+    margin: 1rem;
+    padding: 1rem;
+  }
+  
+  .my-certifications-title {
+    font-size: 1.5rem;
+  }
+}
