@@ -1,4 +1,4 @@
-import { lazy, useState } from 'react';
+import { useState } from 'react';
 import { FcGoogle, FcPhoneAndroid } from 'react-icons/fc';
 import { FaFacebook, FaApple, FaCheck } from 'react-icons/fa';
 
@@ -18,10 +18,7 @@ export default function AuthPortal() {
     { code: '+44', flag: '🇬🇧' },
     { code: '+91', flag: '🇮🇳' },
     { code: '+61', flag: '🇦🇺' },
-    // Add more country codes
   ];
-
-  const toggleAuthMode = () => setIsLogin(!isLogin);
 
   const handleSubmit = (e) => {
     e.preventDefault();
@@ -47,15 +44,13 @@ export default function AuthPortal() {
           <div className="flex justify-center gap-4">
             <button
               onClick={() => setIsLogin(true)}
-              className={`px-6 py-2 rounded-full ${isLogin ? 'bg-blue-600 text-white' : 'bg-white/10 text-white/70'
-                }`}
+              className={`px-6 py-2 rounded-full ${isLogin ? 'bg-blue-600 text-white' : 'bg-white/10 text-white/70'}`}
             >
               Login
             </button>
             <button
               onClick={() => setIsLogin(false)}
-              className={`px-6 py-2 rounded-full ${!isLogin ? 'bg-blue-600 text-white' : 'bg-white/10 text-white/70'
-                }`}
+              className={`px-6 py-2 rounded-full ${!isLogin ? 'bg-blue-600 text-white' : 'bg-white/10 text-white/70'}`}
             >
               Sign Up
             </button>
@@ -180,4 +175,3 @@ export default function AuthPortal() {
     </div>
   );
 }
-const signup = lazy(() => import('../pages/Partner/signup'));

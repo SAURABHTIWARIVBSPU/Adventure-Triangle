@@ -1,13 +1,8 @@
-import React, { useState } from 'react';
-import { Globe, Menu, X, Mail, Facebook } from 'lucide-react';
-import { FcGoogle } from 'react-icons/fc';
-import { FaApple } from 'react-icons/fa';
-import countryCodes from '../../Data/countryCodes.json';
-import LanguageModal from './LanguageModal';
+import React, { useState, useEffect } from 'react';
+import { Globe, Menu, X } from 'lucide-react';
 import Footer from '../../components/layout/Footer';
-import { SignIn, SignUp, useUser } from '@clerk/clerk-react';
-import { useNavigate } from 'react-router-dom';
-import { useEffect } from 'react';
+import { SignIn, useUser } from '@clerk/clerk-react';
+import { useNavigate, useLocation } from 'react-router-dom';
 
 function Onboarding2() {
   const [isModalOpen, setIsModalOpen] = useState(false);
@@ -15,9 +10,18 @@ function Onboarding2() {
   const [isLoggedIn, setIsLoggedIn] = useState(false);
   const { isSignedIn } = useUser();
   const navigate = useNavigate();
+  const location = useLocation();
 
   const handleContinue = () => {
     setIsLoggedIn(true);
+  };
+
+  const handleBack = () => {
+    if (location.state?.from) {
+      navigate(location.state.from);
+    } else {
+      navigate(-1);
+    }
   };
 
   useEffect(() => {
@@ -27,25 +31,41 @@ function Onboarding2() {
   }, [isSignedIn, navigate]);
 
   if (isLoggedIn) {
-    return <SignupForm />;
+    return (
+      <div className="min-h-screen flex items-center justify-center">
+        {/* Replace with your SignupForm if needed */}
+        <div>SignupForm</div>
+      </div>
+    );
   }
 
   return (
     <header className="relative bg-white min-h-screen">
       {/* Top Navbar */}
       <div className="flex items-center justify-between px-6 py-3 shadow-md bg-white">
+        {/* Left: Back + Logo */}
+        <div className="flex items-center space-x-3">
+          <button
+            onClick={handleBack}
+            className="rounded-full border border-slate-200 px-3 py-1.5 text-sm hover:bg-slate-50"
+            aria-label="Go back"
+          >
+            ← Back
+          </button>
+
         {/* Logo */}
-        <div className="flex items-center space-x-2">
-          <img src="/logo1.svg" alt="Adventure Triangle" className="h-8" />
-          <span className="text-xl font-bold text-rose-500">Adventure</span>
-          <span className="text-xl font-bold">Triangle</span>
+          <div className="flex items-center space-x-2">
+            <img src="/logo1.svg" alt="Adventure Triangle" className="h-8" />
+            <span className="text-xl font-bold text-rose-500">Adventure</span>
+            <span className="text-xl font-bold">Triangle</span>
+          </div>
         </div>
 
         {/* Right Actions */}
         <div className="flex items-center space-x-4">
           <button className="text-sm font-medium text-pink-500">Become a Partner</button>
 
-          {/* Language Selector */}
+          {/* Language Selector (stubbed) */}
           <button onClick={() => setIsModalOpen(true)} className="p-2 rounded-full hover:bg-gray-100">
             <Globe size={20} />
           </button>
@@ -56,9 +76,6 @@ function Onboarding2() {
           </button>
         </div>
       </div>
-
-      {/* Language Modal */}
-      {isModalOpen && <LanguageModal onClose={() => setIsModalOpen(false)} />}
 
       {/* Dropdown Menu */}
       {isMenuOpen && (
@@ -82,13 +99,22 @@ function Onboarding2() {
       {/* Login/Signup Card */}
       <div className="min-h-screen flex flex-col items-center justify-center bg-gray-50 px-4">
         <div className="w-full max-w-md bg-white rounded-xl shadow-lg p-6 space-y-4">
-          <h2 className="text-center font-semibold text-lg">Log in or sign up</h2>
-          <h3 className="text-2xl font-bold text-center">Welcome to Adventure Triangle</h3>
+          <div className="flex items-center justify-between">
+            <h2 className="font-semibold text-lg">Log in or sign up</h2>
+            {/* Also show back here on mobile if you want */}
+            <button
+              onClick={handleBack}
+              className="sm:hidden rounded-full border border-slate-200 px-3 py-1 text-sm hover:bg-slate-50"
+            >
+              ← Back
+            </button>
+          </div>
+          <h3 className="text-2xl font-bold">Welcome to Adventure Triangle</h3>
+
           {/* Clerk Authentication */}
           <SignIn routing="path" path="/onboarding2" signUpUrl="/onboarding2/sign-up" />
-          {/* Optionally, you can use <SignUp /> for direct signup */}
-          {/* <SignUp routing="path" path="/onboarding2/sign-up" /> */}
         </div>
+
         <Footer />
       </div>
     </header>

@@ -5,39 +5,18 @@ export default function CertificationSearchBar() {
   const { searchTerm, setSearchTerm, activeCategory, setActiveCategory } = useCertification();
 
   return (
-    <div
-      style={{
-        display: 'grid',
-        gridTemplateColumns: '1fr 180px',
-        gap: '0.75rem',
-        alignItems: 'center',
-      }}
-    >
+    <div style={{ display: 'flex', gap: '1rem', marginBottom: '1rem' }}>
       <input
         type="text"
-        placeholder="Search certifications…"
+        placeholder="Search certifications..."
         value={searchTerm}
         onChange={e => setSearchTerm(e.target.value)}
-        style={{
-          padding: '12px 14px',
-          borderRadius: 9999,
-          border: '1px solid rgba(255,255,255,.18)',
-          background: 'rgba(255,255,255,.12)',
-          color: 'white',
-          outline: 'none',
-        }}
+        style={{ padding: '0.5rem', flex: 1 }}
       />
       <select
         value={activeCategory}
         onChange={e => setActiveCategory(e.target.value)}
-        style={{
-          padding: '12px 14px',
-          borderRadius: 9999,
-          border: '1px solid rgba(255,255,255,.18)',
-          background: 'rgba(255,255,255,.12)',
-          color: 'white',
-          outline: 'none',
-        }}
+        style={{ padding: '0.5rem' }}
       >
         <option value="All">All Categories</option>
         <option value="Air">Air</option>
@@ -46,4 +25,4 @@ export default function CertificationSearchBar() {
       </select>
     </div>
   );
-}
+} 

@@ -15,6 +15,9 @@ const AutoHoverTriangle = () => {
   const [shineAngle3, setShineAngle3] = useState(0);
   const [globeScale, setGlobeScale] = useState(1);
   const [globeRotation, setGlobeRotation] = useState(0);
+  const [clickedZone, setClickedZone] = useState(null);
+  const popupRef = useRef(null);
+  const clickTimeoutRef = useRef();
 
   // Triangle vertex labels and colors
   const points = {
@@ -38,7 +41,7 @@ const AutoHoverTriangle = () => {
 
   // Auto-hover sequencing
   useEffect(() => {
-    if (!autoHoverActive || isManualHover) return;
+    if (!autoHoverActive || isManualHover || clickedZone) return;
     const zones = ['AGB', 'AGC', 'BGC'];
     let currentIndex = 0;
     let timeoutId;
@@ -63,7 +66,7 @@ const AutoHoverTriangle = () => {
 
     startHoverSequence();
     return () => clearTimeout(timeoutId);
-  }, [autoHoverActive, isManualHover, hoverDelay]);
+  }, [autoHoverActive, isManualHover, hoverDelay, clickedZone]);
 
   // Outer rotating text
   useEffect(() => {
@@ -119,6 +122,7 @@ const AutoHoverTriangle = () => {
   };
 
   const handleZoneHover = (zone) => {
+    if (clickedZone) return;
     setIsManualHover(true);
     setHoveredZone(zone);
     setAutoHoverActive(false);
@@ -127,11 +131,36 @@ const AutoHoverTriangle = () => {
   };
 
   const handleZoneLeave = () => {
+    if (clickedZone) return;
     setIsManualHover(false);
     setHoveredZone(null);
     setTimeout(() => {
       if (!isManualHover) setAutoHoverActive(true);
     }, 1500);
+  };
+
+  // Handle vertex clicks
+  const handleVertexClick = (zone) => {
+    // Clear any existing timeouts
+    if (clickTimeoutRef.current) {
+      clearTimeout(clickTimeoutRef.current);
+    }
+    
+    // Close any open popups
+    setClickedZone(null);
+    setIsManualHover(false);
+    
+    // Set new clicked zone after slight delay for smooth transition
+    setTimeout(() => {
+      setClickedZone(zone);
+      setParticleEffect(true);
+      setTimeout(() => setParticleEffect(false), 300);
+      
+      // Auto-close after 5 seconds
+      clickTimeoutRef.current = setTimeout(() => {
+        setClickedZone(null);
+      }, 5000);
+    }, 10);
   };
 
   // Reusable particle burst
@@ -163,18 +192,31 @@ const AutoHoverTriangle = () => {
     );
   };
 
-  // Utility: get popup anchor near vertices
-  const popupStyle = (() => {
-    if (hoveredZone === 'AGB') {
-      return { left: '300px', top: '120px', transform: 'translate(-50%, -100%)' };
-    } else if (hoveredZone === 'AGC') {
-      return { left: '120px', top: '460px', transform: 'translate(-100%, -50%)' };
-    } else if (hoveredZone === 'BGC') {
-      return { left: '480px', top: '460px', transform: 'translate(0, -50%)' };
+  // Responsive popup positioning
+  const getPopupStyle = (zone) => {
+    if (zone === 'AGB') {
+      return { 
+        left: '50%', 
+        top: '20%',
+        transform: 'translate(-50%, -100%)'
+      };
+    } else if (zone === 'AGC') {
+      return { 
+        left: '20%', 
+        top: '76.6%',
+        transform: 'translate(-100%, -50%)'
+      };
+    } else if (zone === 'BGC') {
+      return { 
+        left: '80%', 
+        top: '76.6%',
+        transform: 'translate(0, -50%)'
+      };
     }
-    return { left: '50%', top: '50%', transform: 'translate(-50%, -50%)' };
-  })();
+    return {};
+  };
 
+  const activeZone = clickedZone || hoveredZone;
   const circularText = 'Adventure Triangle  ';
 
   return (
@@ -287,10 +329,49 @@ const AutoHoverTriangle = () => {
                   <path d="M305 290 Q310 280 330 280" stroke="#fff" strokeWidth="7" fill="none" strokeLinecap="round" />
                 </g>
 
-                {/* Vertex labels */}
-                <text x="300" y="165" textAnchor="middle" fontSize="28" fontWeight="bold" fill="#fff" style={{ fontFamily: 'serif' }}>Air</text>
-                <text x="200" y="485" textAnchor="middle" fontSize="28" fontWeight="bold" fill="#fff" style={{ fontFamily: 'serif' }}>Water</text>
-                <text x="400" y="485" textAnchor="middle" fontSize="28" fontWeight="bold" fill="#fff" style={{ fontFamily: 'serif' }}>Land</text>
+                {/* Vertex labels - now clickable */}
+                <g onClick={() => handleVertexClick('AGB')} className="cursor-pointer">
+                  <text 
+                    x="300" 
+                    y="165" 
+                    textAnchor="middle" 
+                    fontSize="28" 
+                    fontWeight="bold" 
+                    fill="#fff" 
+                    className="hover:opacity-80 transition-opacity"
+                    style={{ fontFamily: 'serif' }}
+                  >
+                    Air
+                  </text>
+                </g>
+                <g onClick={() => handleVertexClick('AGC')} className="cursor-pointer">
+                  <text 
+                    x="200" 
+                    y="485" 
+                    textAnchor="middle" 
+                    fontSize="28" 
+                    fontWeight="bold" 
+                    fill="#fff" 
+                    className="hover:opacity-80 transition-opacity"
+                    style={{ fontFamily: 'serif' }}
+                  >
+                    Water
+                  </text>
+                </g>
+                <g onClick={() => handleVertexClick('BGC')} className="cursor-pointer">
+                  <text 
+                    x="400" 
+                    y="485" 
+                    textAnchor="middle" 
+                    fontSize="28" 
+                    fontWeight="bold" 
+                    fill="#fff" 
+                    className="hover:opacity-80 transition-opacity"
+                    style={{ fontFamily: 'serif' }}
+                  >
+                    Land
+                  </text>
+                </g>
 
                 {/* Rotating circular text (pure vector) */}
                 <g transform={`rotate(${-rotationAngle}, 300, 320)`}>
@@ -376,9 +457,9 @@ const AutoHoverTriangle = () => {
                 />
 
                 {/* Particle burst on hover centerpoints */}
-                {particleEffect && hoveredZone === 'AGB' && <ParticleEffect x={(points.A.x + points.G.x + points.B.x) / 3} y={(points.A.y + points.G.y + points.B.y) / 3} color="#93c5fd" />}
-                {particleEffect && hoveredZone === 'AGC' && <ParticleEffect x={(points.A.x + points.G.x + points.C.x) / 3} y={(points.A.y + points.G.y + points.C.y) / 3} color="#67e8f9" />}
-                {particleEffect && hoveredZone === 'BGC' && <ParticleEffect x={(points.B.x + points.G.x + points.C.x) / 3} y={(points.B.y + points.G.y + points.C.y) / 3} color="#fbbf24" />}
+                {particleEffect && activeZone === 'AGB' && <ParticleEffect x={(points.A.x + points.G.x + points.B.x) / 3} y={(points.A.y + points.G.y + points.B.y) / 3} color="#93c5fd" />}
+                {particleEffect && activeZone === 'AGC' && <ParticleEffect x={(points.A.x + points.G.x + points.C.x) / 3} y={(points.A.y + points.G.y + points.C.y) / 3} color="#67e8f9" />}
+                {particleEffect && activeZone === 'BGC' && <ParticleEffect x={(points.B.x + points.G.x + points.C.x) / 3} y={(points.B.y + points.G.y + points.C.y) / 3} color="#fbbf24" />}
 
                 {/* Quote */}
                 <text x="300" y="570" textAnchor="middle" fontSize="20" fill="#e5e7eb" fontWeight="600" style={{ fontFamily: 'serif' }}>
@@ -386,29 +467,35 @@ const AutoHoverTriangle = () => {
                 </text>
               </svg>
 
-              {/* Hover popup (image-free) */}
-              {hoveredZone && (
-                <div
+              {/* Unified Popup Component */}
+              {activeZone && (
+                <div 
+                  ref={popupRef}
                   className="absolute p-6 rounded-2xl backdrop-blur-lg border border-white/15 shadow-2xl bg-gradient-to-br from-white/90 to-white/70 text-slate-900"
                   style={{
-                    ...popupStyle,
-                    width: '320px',
+                    ...getPopupStyle(activeZone),
+                    width: 'min(320px, 90vw)',
+                    maxWidth: 'calc(100% - 2rem)',
                     zIndex: 10
                   }}
                 >
                   <div className="mb-4">
-                    <div className="h-10 w-10 rounded-xl bg-gradient-to-r from-indigo-500 to-blue-500 shadow-md" />
+                    <div className={`h-10 w-10 rounded-xl ${
+                      activeZone === 'AGB' ? 'bg-gradient-to-r from-blue-500 to-indigo-500' : 
+                      activeZone === 'AGC' ? 'bg-gradient-to-r from-cyan-500 to-teal-500' : 
+                      'bg-gradient-to-r from-amber-500 to-orange-500'
+                    } shadow-md`} />
                   </div>
 
                   <h3 className="font-extrabold text-2xl mb-3 tracking-tight">
-                    {zoneNames[hoveredZone]} Adventures
+                    {zoneNames[activeZone]} Adventures
                   </h3>
                   <p className="text-slate-600 text-sm mb-4">
                     Handpicked activities with trained experts and verified safety standards.
                   </p>
 
                   <ul className="space-y-2.5 mb-5">
-                    {zoneActivities[hoveredZone].map((activity, index) => (
+                    {zoneActivities[activeZone].map((activity, index) => (
                       <li key={index} className="flex items-center justify-between gap-3 p-3 rounded-lg bg-slate-900/5 hover:bg-slate-900/10 transition-colors">
                         <div className="flex items-center gap-3">
                           <span className="inline-flex h-2.5 w-2.5 rounded-full bg-slate-900" />
@@ -425,7 +512,7 @@ const AutoHoverTriangle = () => {
                   </ul>
 
                   <button
-                    onClick={() => handleBookNow(zoneNames[hoveredZone] + 'Package')}
+                    onClick={() => handleBookNow(zoneNames[activeZone] + 'Package')}
                     className="w-full py-2.5 px-4 rounded-lg font-bold bg-gradient-to-r from-slate-900 to-indigo-700 text-white hover:opacity-95"
                   >
                     See All Activities
