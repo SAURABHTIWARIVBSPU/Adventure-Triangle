@@ -2,11 +2,7 @@ import { useState, useEffect, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
 
 const AutoHoverTriangle = () => {
-  const [hoveredZone, setHoveredZone] = useState(null);
-  const [autoHoverActive, setAutoHoverActive] = useState(true);
   const [rotationAngle, setRotationAngle] = useState(0);
-  const [isManualHover, setIsManualHover] = useState(false);
-  const [hoverDelay, setHoverDelay] = useState(3000); // 3 seconds
   const [particleEffect, setParticleEffect] = useState(false);
   const animationRef = useRef();
   const navigate = useNavigate();
@@ -17,7 +13,7 @@ const AutoHoverTriangle = () => {
   const [globeRotation, setGlobeRotation] = useState(0);
   const [clickedZone, setClickedZone] = useState(null);
   const popupRef = useRef(null);
-  const clickTimeoutRef = useRef();
+  const containerRef = useRef();
 
   // Triangle vertex labels and colors
   const points = {
@@ -38,35 +34,6 @@ const AutoHoverTriangle = () => {
     AGC: ['River Rafting', 'Scuba Diving', 'Jet Skiing'],
     BGC: ['Rock Climbing', 'Off-Roading', 'Forest Trekking']
   };
-
-  // Auto-hover sequencing
-  useEffect(() => {
-    if (!autoHoverActive || isManualHover || clickedZone) return;
-    const zones = ['AGB', 'AGC', 'BGC'];
-    let currentIndex = 0;
-    let timeoutId;
-
-    const startHoverSequence = () => {
-      setHoveredZone(zones[currentIndex]);
-      currentIndex = (currentIndex + 1) % zones.length;
-
-      setParticleEffect(true);
-      setTimeout(() => setParticleEffect(false), 600);
-
-      if (currentIndex === 0) {
-        timeoutId = setTimeout(() => {
-          setAutoHoverActive(false);
-          setHoveredZone(null);
-          setTimeout(() => setAutoHoverActive(true), 4000);
-        }, hoverDelay);
-      } else {
-        timeoutId = setTimeout(startHoverSequence, hoverDelay);
-      }
-    };
-
-    startHoverSequence();
-    return () => clearTimeout(timeoutId);
-  }, [autoHoverActive, isManualHover, hoverDelay, clickedZone]);
 
   // Outer rotating text
   useEffect(() => {
@@ -121,47 +88,31 @@ const AutoHoverTriangle = () => {
     navigate('/booking', { state: { activity } });
   };
 
-  const handleZoneHover = (zone) => {
-    if (clickedZone) return;
-    setIsManualHover(true);
-    setHoveredZone(zone);
-    setAutoHoverActive(false);
-    setParticleEffect(true);
-    setTimeout(() => setParticleEffect(false), 600);
-  };
-
-  const handleZoneLeave = () => {
-    if (clickedZone) return;
-    setIsManualHover(false);
-    setHoveredZone(null);
-    setTimeout(() => {
-      if (!isManualHover) setAutoHoverActive(true);
-    }, 1500);
-  };
-
   // Handle vertex clicks
-  const handleVertexClick = (zone) => {
-    // Clear any existing timeouts
-    if (clickTimeoutRef.current) {
-      clearTimeout(clickTimeoutRef.current);
-    }
-    
-    // Close any open popups
-    setClickedZone(null);
-    setIsManualHover(false);
-    
-    // Set new clicked zone after slight delay for smooth transition
-    setTimeout(() => {
-      setClickedZone(zone);
-      setParticleEffect(true);
-      setTimeout(() => setParticleEffect(false), 300);
-      
-      // Auto-close after 5 seconds
-      clickTimeoutRef.current = setTimeout(() => {
-        setClickedZone(null);
-      }, 5000);
-    }, 10);
+  const handleZoneClick = (zone) => {
+    setClickedZone(prev => prev === zone ? null : zone);
+    setParticleEffect(true);
+    setTimeout(() => setParticleEffect(false), 300);
   };
+
+  // Close popup when clicking outside
+  useEffect(() => {
+    const handleClickOutside = (event) => {
+      if (
+        popupRef.current && 
+        !popupRef.current.contains(event.target) &&
+        containerRef.current &&
+        !containerRef.current.contains(event.target)
+      ) {
+        setClickedZone(null);
+      }
+    };
+
+    document.addEventListener('mousedown', handleClickOutside);
+    return () => {
+      document.removeEventListener('mousedown', handleClickOutside);
+    };
+  }, []);
 
   // Reusable particle burst
   const ParticleEffect = ({ x, y, color = '#fff' }) => {
@@ -194,6 +145,14 @@ const AutoHoverTriangle = () => {
 
   // Responsive popup positioning
   const getPopupStyle = (zone) => {
+    if (window.innerWidth < 768) {
+      return { 
+        left: '50%', 
+        top: '50%',
+        transform: 'translate(-50%, -50%)'
+      };
+    }
+    
     if (zone === 'AGB') {
       return { 
         left: '50%', 
@@ -216,7 +175,6 @@ const AutoHoverTriangle = () => {
     return {};
   };
 
-  const activeZone = clickedZone || hoveredZone;
   const circularText = 'Adventure Triangle  ';
 
   return (
@@ -237,15 +195,18 @@ const AutoHoverTriangle = () => {
         {/* Hero / Interactive Triangle */}
         <div className="min-h-screen flex flex-col justify-center">
           <div className="container mx-auto px-4 py-12">
-            <h1 className="text-5xl font-extrabold text-center mb-10 bg-gradient-to-r from-indigo-300 via-sky-300 to-cyan-300 bg-clip-text text-transparent pt-12 tracking-tight">
+            <h1 className="text-4xl md:text-5xl font-extrabold text-center mb-6 md:mb-10 bg-gradient-to-r from-indigo-300 via-sky-300 to-cyan-300 bg-clip-text text-transparent pt-8 md:pt-12 tracking-tight">
               Adventure Triangle
             </h1>
 
-            <p className="max-w-2xl mx-auto text-center text-slate-300/90 mb-10">
+            <p className="max-w-2xl mx-auto text-center text-slate-300/90 mb-8 md:mb-10 px-4 text-sm md:text-base">
               Discover. Connect. Experience. Curated adventures across Air, Water, and Land—crafted for thrill, powered by safety.
             </p>
 
-            <div className="relative h-[600px] w-full max-w-4xl mx-auto mb-12 rounded-3xl border border-white/10 shadow-[0_0_0_1px_rgba(255,255,255,0.02)] bg-white/5 backdrop-blur-xl">
+            <div 
+              ref={containerRef}
+              className="relative h-[500px] md:h-[600px] w-full max-w-4xl mx-auto mb-8 md:mb-12 rounded-3xl border border-white/10 shadow-[0_0_0_1px_rgba(255,255,255,0.02)] bg-white/5 backdrop-blur-xl"
+            >
               <svg className="w-full h-full" viewBox="0 0 600 600" preserveAspectRatio="xMidYMid meet">
                 <defs>
                   {/* Triangle path gradients for animated rim light */}
@@ -329,8 +290,8 @@ const AutoHoverTriangle = () => {
                   <path d="M305 290 Q310 280 330 280" stroke="#fff" strokeWidth="7" fill="none" strokeLinecap="round" />
                 </g>
 
-                {/* Vertex labels - now clickable */}
-                <g onClick={() => handleVertexClick('AGB')} className="cursor-pointer">
+                {/* Vertex labels - clickable */}
+                <g onClick={() => handleZoneClick('AGB')} className="cursor-pointer">
                   <text 
                     x="300" 
                     y="165" 
@@ -344,7 +305,7 @@ const AutoHoverTriangle = () => {
                     Air
                   </text>
                 </g>
-                <g onClick={() => handleVertexClick('AGC')} className="cursor-pointer">
+                <g onClick={() => handleZoneClick('AGC')} className="cursor-pointer">
                   <text 
                     x="200" 
                     y="485" 
@@ -358,7 +319,7 @@ const AutoHoverTriangle = () => {
                     Water
                   </text>
                 </g>
-                <g onClick={() => handleVertexClick('BGC')} className="cursor-pointer">
+                <g onClick={() => handleZoneClick('BGC')} className="cursor-pointer">
                   <text 
                     x="400" 
                     y="485" 
@@ -430,36 +391,30 @@ const AutoHoverTriangle = () => {
                   </g>
                 </g>
 
-                {/* Hover zones (interactive areas) */}
-                {/* AGB: A-G-B */}
+                {/* Click zones */}
                 <polygon
                   points={`${points.A.x},${points.A.y} ${points.G.x},${points.G.y} ${points.B.x},${points.B.y}`}
                   fill="transparent"
-                  onMouseEnter={() => handleZoneHover('AGB')}
-                  onMouseLeave={handleZoneLeave}
+                  onClick={() => handleZoneClick('AGB')}
                   style={{ cursor: 'pointer' }}
                 />
-                {/* AGC: A-G-C */}
                 <polygon
                   points={`${points.A.x},${points.A.y} ${points.G.x},${points.G.y} ${points.C.x},${points.C.y}`}
                   fill="transparent"
-                  onMouseEnter={() => handleZoneHover('AGC')}
-                  onMouseLeave={handleZoneLeave}
+                  onClick={() => handleZoneClick('AGC')}
                   style={{ cursor: 'pointer' }}
                 />
-                {/* BGC: B-G-C */}
                 <polygon
                   points={`${points.B.x},${points.B.y} ${points.G.x},${points.G.y} ${points.C.x},${points.C.y}`}
                   fill="transparent"
-                  onMouseEnter={() => handleZoneHover('BGC')}
-                  onMouseLeave={handleZoneLeave}
+                  onClick={() => handleZoneClick('BGC')}
                   style={{ cursor: 'pointer' }}
                 />
 
-                {/* Particle burst on hover centerpoints */}
-                {particleEffect && activeZone === 'AGB' && <ParticleEffect x={(points.A.x + points.G.x + points.B.x) / 3} y={(points.A.y + points.G.y + points.B.y) / 3} color="#93c5fd" />}
-                {particleEffect && activeZone === 'AGC' && <ParticleEffect x={(points.A.x + points.G.x + points.C.x) / 3} y={(points.A.y + points.G.y + points.C.y) / 3} color="#67e8f9" />}
-                {particleEffect && activeZone === 'BGC' && <ParticleEffect x={(points.B.x + points.G.x + points.C.x) / 3} y={(points.B.y + points.G.y + points.C.y) / 3} color="#fbbf24" />}
+                {/* Particle burst on click */}
+                {particleEffect && clickedZone === 'AGB' && <ParticleEffect x={(points.A.x + points.G.x + points.B.x) / 3} y={(points.A.y + points.G.y + points.B.y) / 3} color="#93c5fd" />}
+                {particleEffect && clickedZone === 'AGC' && <ParticleEffect x={(points.A.x + points.G.x + points.C.x) / 3} y={(points.A.y + points.G.y + points.C.y) / 3} color="#67e8f9" />}
+                {particleEffect && clickedZone === 'BGC' && <ParticleEffect x={(points.B.x + points.G.x + points.C.x) / 3} y={(points.B.y + points.G.y + points.C.y) / 3} color="#fbbf24" />}
 
                 {/* Quote */}
                 <text x="300" y="570" textAnchor="middle" fontSize="20" fill="#e5e7eb" fontWeight="600" style={{ fontFamily: 'serif' }}>
@@ -467,43 +422,50 @@ const AutoHoverTriangle = () => {
                 </text>
               </svg>
 
-              {/* Unified Popup Component */}
-              {activeZone && (
+              {/* Popup Component */}
+              {clickedZone && (
                 <div 
                   ref={popupRef}
-                  className="absolute p-6 rounded-2xl backdrop-blur-lg border border-white/15 shadow-2xl bg-gradient-to-br from-white/90 to-white/70 text-slate-900"
+                  className="absolute p-5 md:p-6 rounded-2xl backdrop-blur-lg border border-white/15 shadow-2xl bg-gradient-to-br from-white/90 to-white/70 text-slate-900"
                   style={{
-                    ...getPopupStyle(activeZone),
+                    ...getPopupStyle(clickedZone),
                     width: 'min(320px, 90vw)',
                     maxWidth: 'calc(100% - 2rem)',
                     zIndex: 10
                   }}
                 >
+                  <button
+                    onClick={() => setClickedZone(null)}
+                    className="absolute top-3 right-3 w-7 h-7 rounded-full bg-slate-800 text-white flex items-center justify-center text-sm hover:bg-slate-900"
+                  >
+                    ×
+                  </button>
+                  
                   <div className="mb-4">
                     <div className={`h-10 w-10 rounded-xl ${
-                      activeZone === 'AGB' ? 'bg-gradient-to-r from-blue-500 to-indigo-500' : 
-                      activeZone === 'AGC' ? 'bg-gradient-to-r from-cyan-500 to-teal-500' : 
+                      clickedZone === 'AGB' ? 'bg-gradient-to-r from-blue-500 to-indigo-500' : 
+                      clickedZone === 'AGC' ? 'bg-gradient-to-r from-cyan-500 to-teal-500' : 
                       'bg-gradient-to-r from-amber-500 to-orange-500'
                     } shadow-md`} />
                   </div>
 
-                  <h3 className="font-extrabold text-2xl mb-3 tracking-tight">
-                    {zoneNames[activeZone]} Adventures
+                  <h3 className="font-extrabold text-xl md:text-2xl mb-3 tracking-tight">
+                    {zoneNames[clickedZone]} Adventures
                   </h3>
-                  <p className="text-slate-600 text-sm mb-4">
+                  <p className="text-slate-600 text-xs md:text-sm mb-4">
                     Handpicked activities with trained experts and verified safety standards.
                   </p>
 
                   <ul className="space-y-2.5 mb-5">
-                    {zoneActivities[activeZone].map((activity, index) => (
-                      <li key={index} className="flex items-center justify-between gap-3 p-3 rounded-lg bg-slate-900/5 hover:bg-slate-900/10 transition-colors">
-                        <div className="flex items-center gap-3">
-                          <span className="inline-flex h-2.5 w-2.5 rounded-full bg-slate-900" />
-                          <span className="font-medium">{activity}</span>
+                    {zoneActivities[clickedZone].map((activity, index) => (
+                      <li key={index} className="flex items-center justify-between gap-3 p-2 md:p-3 rounded-lg bg-slate-900/5 hover:bg-slate-900/10 transition-colors">
+                        <div className="flex items-center gap-2 md:gap-3">
+                          <span className="inline-flex h-2 w-2 md:h-2.5 md:w-2.5 rounded-full bg-slate-900" />
+                          <span className="font-medium text-sm md:text-base">{activity}</span>
                         </div>
                         <button
                           onClick={() => handleBookNow(activity)}
-                          className="px-3 py-1 text-sm rounded-md bg-slate-900 text-white hover:opacity-90"
+                          className="px-2 py-1 text-xs md:text-sm rounded-md bg-slate-900 text-white hover:opacity-90"
                         >
                           Book
                         </button>
@@ -512,8 +474,8 @@ const AutoHoverTriangle = () => {
                   </ul>
 
                   <button
-                    onClick={() => handleBookNow(zoneNames[activeZone] + 'Package')}
-                    className="w-full py-2.5 px-4 rounded-lg font-bold bg-gradient-to-r from-slate-900 to-indigo-700 text-white hover:opacity-95"
+                    onClick={() => handleBookNow(zoneNames[clickedZone] + 'Package')}
+                    className="w-full py-2 px-4 rounded-lg font-bold bg-gradient-to-r from-slate-900 to-indigo-700 text-white hover:opacity-95 text-sm md:text-base"
                   >
                     See All Activities
                   </button>
@@ -526,10 +488,10 @@ const AutoHoverTriangle = () => {
         {/* Info sections (image-free) */}
         <section className="relative">
           <div className="absolute inset-0 bg-gradient-to-b from-transparent via-white/5 to-white/0 pointer-events-none" />
-          <div className="container mx-auto px-4 py-16">
+          <div className="container mx-auto px-4 py-10 md:py-16">
             <div className="max-w-4xl mx-auto text-slate-200">
-              <h2 className="text-4xl font-bold mb-6">About Adventure Triangle</h2>
-              <div className="space-y-5 text-lg text-slate-300/90">
+              <h2 className="text-3xl md:text-4xl font-bold mb-4 md:mb-6">About Adventure Triangle</h2>
+              <div className="space-y-4 text-base md:text-lg text-slate-300/90">
                 <p>
                   Adventure Triangle curates experiences across three zones—Air, Water, and Land—pairing world-class guides with rigorous safety.
                 </p>
@@ -543,9 +505,9 @@ const AutoHoverTriangle = () => {
             </div>
           </div>
 
-          <div className="container mx-auto px-4 pb-20">
-            <h3 className="text-3xl font-bold mb-10 text-center text-slate-200">Our Adventure Zones</h3>
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
+          <div className="container mx-auto px-4 pb-12 md:pb-20">
+            <h3 className="text-2xl md:text-3xl font-bold mb-6 md:mb-10 text-center text-slate-200">Our Adventure Zones</h3>
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-6 md:gap-8">
               {[
                 {
                   title: 'Air Adventures',
@@ -568,19 +530,19 @@ const AutoHoverTriangle = () => {
               ].map((zone, i) => (
                 <div key={i} className="rounded-2xl border border-white/10 bg-white/5 backdrop-blur-xl overflow-hidden">
                   <div className={`h-1.5 bg-gradient-to-r ${zone.ring}`} />
-                  <div className="p-6">
-                    <h4 className="text-2xl font-bold text-white mb-2">{zone.title}</h4>
-                    <p className="text-slate-300 mb-4">{zone.description}</p>
-                    <ul className="space-y-2 mb-6">
+                  <div className="p-5 md:p-6">
+                    <h4 className="text-xl md:text-2xl font-bold text-white mb-2">{zone.title}</h4>
+                    <p className="text-slate-300 mb-3 md:mb-4 text-sm md:text-base">{zone.description}</p>
+                    <ul className="space-y-2 mb-4 md:mb-6">
                       {zone.activities.map((a, idx) => (
                         <li key={idx} className="flex items-center">
                           <span className="h-1.5 w-1.5 rounded-full bg-white mr-2" />
-                          <span className="text-slate-100">{a}</span>
+                          <span className="text-slate-100 text-sm md:text-base">{a}</span>
                         </li>
                       ))}
                     </ul>
                     <button
-                      className={`w-full py-3 px-6 rounded-lg font-bold bg-gradient-to-r ${zone.ring} hover:opacity-95 text-slate-900`}
+                      className={`w-full py-2 md:py-3 px-4 md:px-6 rounded-lg font-bold bg-gradient-to-r ${zone.ring} hover:opacity-95 text-slate-900 text-sm md:text-base`}
                       onClick={() => handleBookNow(zone.title)}
                     >
                       Explore {zone.title}
