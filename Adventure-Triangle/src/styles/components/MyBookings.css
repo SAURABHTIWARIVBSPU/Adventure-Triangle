@@ -141,4 +141,75 @@
     flex-direction: column;
     gap: 8px;
   }
+}
+
+/* Additional styles for enhanced functionality */
+.booking-title {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+}
+
+.booking-category {
+  color: #666;
+  font-size: 0.9rem;
+  margin-top: 0.25rem;
+}
+
+.booking-actions {
+  display: flex;
+  gap: 1rem;
+  margin-top: 1rem;
+  flex-wrap: wrap;
+}
+
+.view-details-btn,
+.start-learning-btn {
+  padding: 0.5rem 1rem;
+  border: none;
+  border-radius: 6px;
+  font-size: 0.9rem;
+  cursor: pointer;
+  transition: all 0.2s;
+  font-weight: 500;
+}
+
+.view-details-btn {
+  background: #6c757d;
+  color: white;
+}
+
+.view-details-btn:hover {
+  background: #5a6268;
+}
+
+.start-learning-btn {
+  background: #28a745;
+  color: white;
+}
+
+.start-learning-btn:hover {
+  background: #218838;
+}
+
+.status-confirmed {
+  background: #28a745;
+}
+
+.status-pending {
+  background: #ffc107;
+  color: #212529;
+}
+
+.status-cancelled {
+  background: #dc3545;
+}
+
+.status-completed {
+  background: #17a2b8;
+}
+
+.status-default {
+  background: #6c757d;
 } 

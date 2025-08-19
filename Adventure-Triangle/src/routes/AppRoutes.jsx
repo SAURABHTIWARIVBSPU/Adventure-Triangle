@@ -47,10 +47,10 @@ const Wishlist = lazy(() => import('../pages/Booking/Wishlist'));
 const SuperAdminOnboarding = lazy(() => import('../pages/Onboarding/SuperAdminOnboarding'));
 const SuperAdminDashboard = lazy(() => import('../pages/SuperAdmin/SuperAdminDashboard'));
 
-const CertificationGrid = lazy(() => import('../pages/Certification/CertificationGrid'));
-const CertificationDetailPage = lazy(() => import('../pages/Certification/CertificationDetailPage'));
-const MyCertifications = lazy(() => import('../pages/Certification/MyCertifications'));
-const CertificationPayment = lazy(() => import('../pages/Certification/CertificationPayment'));
+const CertificationsPage = lazy(() => import('../pages/CertificationsPage'));
+const CertificationDetail = lazy(() => import('../pages/CertificationDetail'));
+const MyCertifications = lazy(() => import('../pages/MyCertifications'));
+const CertificationPayment = lazy(() => import('../pages/CertificationPayment'));
 import { CertificationProvider } from '../context/CertificationContext'; // Updated path
 
 
@@ -121,45 +121,11 @@ export default function MainRoutes() {
         <Route path="/superadmin/onboarding" element={<SuperAdminOnboarding />} />
 
         {/* Certification Routes */}
-        <Route path="/certifications" element={
-          <SignedIn>
-            <CertificationProvider>
-              <CertificationGrid />
-            </CertificationProvider>
-          </SignedIn>
-        } />
-        <Route path="/certifications/:id" element={
-          <SignedIn>
-            <CertificationProvider>
-              <CertificationDetailPage />
-            </CertificationProvider>
-          </SignedIn>
-        } />
-        <Route path="/my-certifications" element={
-          <SignedIn>
-            <CertificationProvider>
-              <MyCertifications />
-            </CertificationProvider>
-          </SignedIn>
-        } />
-        <Route path="/certification-payment" element={<CertificationPayment />} />
-
-        {/* Show SignIn if not signed in */}
-        <Route path="/certifications" element={
-          <SignedOut>
-            <SignIn />
-          </SignedOut>
-        } />
-        <Route path="/certifications/:id" element={
-          <SignedOut>
-            <SignIn />
-          </SignedOut>
-        } />
-        <Route path="/my-certifications" element={
-          <SignedOut>
-            <SignIn />
-          </SignedOut>
-        } />
+        <Route path="/certifications" element={<CertificationsPage />} />
+        <Route path="/certifications/:id" element={<CertificationDetail />} />
+        <Route path="/certifications/:id/payment" element={<CertificationPayment />} />
+        <Route path="/my-bookings" element={<MyBookings />} />
+        <Route path="/my-certifications" element={<MyCertifications />} />
       </Routes>
     </Suspense>
   );

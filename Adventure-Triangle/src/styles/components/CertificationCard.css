@@ -123,3 +123,130 @@
     font-size: 1.2rem;
   }
 }
+
+/* Card Meta Information */
+.certification-card-meta {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  margin-bottom: 1rem;
+  font-size: 0.85rem;
+  color: #666;
+}
+
+.certification-card-rating,
+.certification-card-duration,
+.certification-card-level,
+.certification-card-location,
+.certification-card-provider,
+.certification-card-spots {
+  display: flex;
+  align-items: center;
+  gap: 0.3rem;
+}
+
+.rating-stars {
+  color: #ffc107;
+}
+
+.rating-value {
+  font-weight: 600;
+  color: #2c3e50;
+}
+
+.rating-reviews {
+  color: #888;
+}
+
+.level-badge {
+  padding: 0.2rem 0.5rem;
+  border-radius: 12px;
+  font-size: 0.75rem;
+  font-weight: 500;
+  text-transform: uppercase;
+}
+
+.level-beginner {
+  background: #d4edda;
+  color: #155724;
+}
+
+.level-intermediate {
+  background: #fff3cd;
+  color: #856404;
+}
+
+.level-advanced {
+  background: #f8d7da;
+  color: #721c24;
+}
+
+.level-expert {
+  background: #d1ecf1;
+  color: #0c5460;
+}
+
+.provider-label {
+  color: #888;
+  font-style: italic;
+}
+
+.provider-name {
+  font-weight: 500;
+  color: #2c3e50;
+}
+
+.spots-label {
+  color: #e74c3c;
+  font-weight: 500;
+}
+
+/* Card Footer */
+.certification-card-footer {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-top: auto;
+  padding-top: 1rem;
+  border-top: 1px solid #eee;
+}
+
+.certification-card-price {
+  display: flex;
+  align-items: baseline;
+  gap: 0.2rem;
+  font-weight: 600;
+  color: #2c3e50;
+}
+
+.price-currency {
+  font-size: 0.9rem;
+}
+
+.price-amount {
+  font-size: 1.2rem;
+}
+
+/* Title clamping */
+.certification-card-title {
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  line-height: 1.3;
+  min-height: 2.6rem;
+}
+
+/* Ensure uniform card heights */
+.certification-card {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+}
+
+.certification-card-content {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+}
